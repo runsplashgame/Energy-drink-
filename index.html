@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="google-site-verification" content="bFwe1Afq9ktjC6_BOyRFx35zxAyLr_nNihhbeF3IdJY" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How many times has your heart beaten? | Heartbeat Counter</title>
+<meta name="description" content="Find out roughly how many times your heart has beaten since you were born. Instant estimate, share it with friends." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F3ED;
+    --ink:#1C1A17;
+    --ink-soft:#3A3630;
+    --ink-faint:#676154;
+    --line:#E4DFD3;
+    --crimson:#B3202C;
+    --crimson-soft:#F3DEDD;
+    --crimson-deep:#7A1620;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 24px 80px;}
+
+  .hero{padding:56px 0 8px;text-align:center;animation:fadeUp .6s ease both;}
+  .eyebrow{font-size:14px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 18px;}
+
+  .pulse-window{width:100%;height:64px;overflow:hidden;margin-bottom:8px;position:relative;}
+  .pulse-window::before,.pulse-window::after{
+    content:'';position:absolute;top:0;bottom:0;width:36px;z-index:2;
+  }
+  .pulse-window::before{left:0;background:linear-gradient(90deg,var(--paper),transparent);}
+  .pulse-window::after{right:0;background:linear-gradient(270deg,var(--paper),transparent);}
+  .pulse-track{display:flex;width:200%;height:100%;animation:scrollPulse 3s linear infinite;}
+  .pulse-track svg{flex:none;width:50%;height:100%;}
+  .pulse-track path{fill:none;stroke:var(--crimson);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  @keyframes scrollPulse{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+  h1{font-family:'Newsreader', Georgia, serif;font-weight:400;font-size:32px;line-height:1.15;margin:4px 0 0;letter-spacing:-0.01em;}
+  .sub{font-size:16.5px;color:var(--ink-soft);margin:14px auto 0;max-width:380px;line-height:1.6;}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 24px;margin-top:36px;animation:fadeUp .6s ease .1s both;}
+  .field{margin-bottom:24px;}
+  .field:last-child{margin-bottom:0;}
+  label{display:block;font-size:13.5px;letter-spacing:0.03em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px;}
+  .hint{font-size:13.5px;color:var(--ink-faint);margin:6px 0 0;}
+
+  .age-row{display:flex;align-items:center;justify-content:center;gap:18px;}
+  .age-step{
+    width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);
+    font-size:18px;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:transform .12s ease, background .12s ease;
+  }
+  .age-step:active{transform:scale(0.88);background:var(--crimson-soft);}
+  .age-value{font-family:'Newsreader',serif;font-size:36px;min-width:80px;text-align:center;transition:transform .15s ease;}
+  .age-value.bump{transform:scale(1.12);}
+  .age-unit{font-size:14.5px;color:var(--ink-faint);text-align:center;margin-top:4px;}
+
+  .chip-row{display:flex;gap:8px;}
+  .chip{
+    flex:1;padding:12px 8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);
+    text-align:center;cursor:pointer;transition:transform .12s ease, border-color .12s ease, background .12s ease;
+  }
+  .chip:active{transform:scale(0.96);}
+  .chip.selected{border-color:var(--crimson);background:var(--crimson-soft);}
+  .chip-label{font-size:15px;font-weight:500;display:block;}
+  .chip-sub{font-size:12.5px;color:var(--ink-faint);display:block;margin-top:2px;}
+  .chip.selected .chip-sub{color:var(--crimson-deep);}
+
+  button.primary{
+    width:100%;margin-top:28px;padding:14px;border:none;border-radius:8px;
+    background:var(--ink);color:var(--paper);font-family:'Inter',sans-serif;font-size:15px;font-weight:500;
+    cursor:pointer;transition:transform .12s ease;
+  }
+  button.primary:active{transform:scale(0.98);}
+
+  .result{display:none;margin-top:28px;text-align:center;border-radius:14px;background:var(--crimson-soft);padding:32px 20px;}
+  .result.show{display:block;animation:popIn .5s cubic-bezier(.2,.8,.2,1) both;}
+  .result-label{font-size:14.5px;color:var(--crimson-deep);margin:0 0 6px;}
+  .result-number{font-family:'Newsreader',serif;font-size:40px;color:var(--crimson-deep);margin:0;line-height:1.1;font-variant-numeric:tabular-nums;}
+  .result-caption{font-size:14.5px;color:var(--crimson-deep);margin:6px 0 0;opacity:0.8;}
+
+  .share-row{display:flex;gap:10px;margin-top:14px;}
+  button.ghost{
+    flex:1;padding:12px;border:1px solid var(--line);border-radius:8px;background:transparent;
+    color:var(--ink-soft);font-family:'Inter',sans-serif;font-size:15.5px;font-weight:500;cursor:pointer;transition:transform .12s ease, background .12s ease;
+    display:none;align-items:center;justify-content:center;gap:6px;
+  }
+  button.ghost.show{display:flex;}
+  button.ghost:active{transform:scale(0.97);background:var(--surface-1,#F0EBE1);}
+  button.ghost.primary-share{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  .friends-note{display:none;text-align:center;font-size:14.5px;color:var(--ink-soft);margin-top:14px;line-height:1.6;}
+  .friends-note.show{display:block;animation:fadeUp .5s ease both;}
+
+  footer{margin-top:40px;text-align:center;font-size:13px;color:var(--ink-faint);line-height:1.6;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes popIn{from{opacity:0;transform:scale(0.94);}to{opacity:1;transform:scale(1);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <p class="eyebrow">heartbeat counter</p>
+    <div class="pulse-window">
+      <div class="pulse-track" id="pulseTrack">
+        <svg viewBox="0 0 400 64" preserveAspectRatio="none"><path id="pulseA" d=""/></svg>
+        <svg viewBox="0 0 400 64" preserveAspectRatio="none"><path id="pulseB" d=""/></svg>
+      </div>
+    </div>
+    <h1>How many times has your heart beaten?</h1>
+    <p class="sub">Tell us your age and pace. Watch the line above beat along with it.</p>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>How old are you?</label>
+      <div class="age-row">
+        <div class="age-step" id="ageDown">&minus;</div>
+        <div class="age-value" id="ageValue">20</div>
+        <div class="age-step" id="ageUp">+</div>
+      </div>
+      <p class="age-unit">years old</p>
+    </div>
+    <div class="field">
+      <label>How does your heart usually feel?</label>
+      <div class="chip-row" id="chipRow">
+        <div class="chip" data-bpm="58">
+          <span class="chip-label">Athletic</span>
+          <span class="chip-sub">slow &amp; steady</span>
+        </div>
+        <div class="chip selected" data-bpm="72">
+          <span class="chip-label">Average</span>
+          <span class="chip-sub">most people</span>
+        </div>
+        <div class="chip" data-bpm="88">
+          <span class="chip-label">Racing</span>
+          <span class="chip-sub">quick pace</span>
+        </div>
+      </div>
+      <p class="hint">Not sure? "Average" is right for most people.</p>
+    </div>
+    <button class="primary" id="calcBtn">Count my heartbeats</button>
+  </div>
+
+  <div class="result" id="result">
+    <p class="result-label">Since you were born, your heart has beaten approximately</p>
+    <p class="result-number" id="resultNumber">0</p>
+    <p class="result-caption" id="resultCaption"></p>
+  </div>
+
+  <div class="share-row">
+    <button class="ghost primary-share" id="shareBtn">Share with a friend</button>
+    <button class="ghost" id="copyBtn">Copy result</button>
+  </div>
+  <p class="friends-note" id="friendsNote">Send it to a friend and see whose number is bigger 👀</p>
+
+  <footer>
+    This is a statistical estimate for curiosity, not medical advice.<br />
+    Actual heart rate varies with activity, sleep, and health.
+  </footer>
+
+</div>
+
+<script>
+  const ageValue = document.getElementById('ageValue');
+  const ageDown = document.getElementById('ageDown');
+  const ageUp = document.getElementById('ageUp');
+  const chipRow = document.getElementById('chipRow');
+  const calcBtn = document.getElementById('calcBtn');
+  const result = document.getElementById('result');
+  const resultNumber = document.getElementById('resultNumber');
+  const resultCaption = document.getElementById('resultCaption');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const friendsNote = document.getElementById('friendsNote');
+  const pulseTrack = document.getElementById('pulseTrack');
+  const pulseA = document.getElementById('pulseA');
+  const pulseB = document.getElementById('pulseB');
+
+  let age = 20;
+  let bpm = 72;
+
+  function bump(el){
+    el.classList.add('bump');
+    setTimeout(() => el.classList.remove('bump'), 150);
+  }
+
+  ageDown.addEventListener('click', () => {
+    if (age > 1){ age--; ageValue.textContent = age; bump(ageValue); }
+  });
+  ageUp.addEventListener('click', () => {
+    if (age < 100){ age++; ageValue.textContent = age; bump(ageValue); }
+  });
+
+  chipRow.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      chipRow.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      bpm = parseInt(chip.dataset.bpm, 10);
+      setPulseSpeed(bpm);
+    });
+  });
+
+  function beatPath(){
+    const w = 400, mid = 32, beatWidth = 50;
+    let d = `M0,${mid}`, x = 0;
+    while (x < w){
+      d += ` L${x+beatWidth*0.3},${mid}`;
+      d += ` L${x+beatWidth*0.38},${mid-6}`;
+      d += ` L${x+beatWidth*0.46},${mid+18}`;
+      d += ` L${x+beatWidth*0.54},${mid-26}`;
+      d += ` L${x+beatWidth*0.62},${mid+4}`;
+      d += ` L${x+beatWidth*0.7},${mid}`;
+      x += beatWidth;
+      d += ` L${x},${mid}`;
+    }
+    return d;
+  }
+  const staticPath = beatPath();
+  pulseA.setAttribute('d', staticPath);
+  pulseB.setAttribute('d', staticPath);
+
+  function setPulseSpeed(bpm){
+    // faster bpm = shorter scroll duration = visually faster beat
+    const duration = Math.max(1.2, Math.min(4, 4200 / bpm / 20));
+    pulseTrack.style.animationDuration = duration + 's';
+  }
+  setPulseSpeed(bpm);
+
+  function animateCount(el, target, ms){
+    const start = performance.now();
+    function tick(now){
+      const p = Math.min(1, (now - start) / ms);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString();
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  let lastTotal = 0;
+
+  calcBtn.addEventListener('click', () => {
+    const ageMinutes = age * 365.25 * 24 * 60;
+    const totalBeats = Math.round(ageMinutes * bpm);
+    lastTotal = totalBeats;
+
+    resultCaption.textContent = `That's roughly ${bpm} beats every minute, without a single day off.`;
+    result.classList.add('show');
+    animateCount(resultNumber, totalBeats, 1400);
+    copyBtn.classList.add('show');
+    shareBtn.classList.add('show');
+    friendsNote.classList.add('show');
+    result.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  function shareText(){
+    return `My heart has beaten approximately ${lastTotal.toLocaleString()} times since I was born. How many times has yours? [your-site-url]`;
+  }
+
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(shareText()).then(() => {
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => copyBtn.textContent = 'Copy result', 1600);
+    });
+  });
+
+  shareBtn.addEventListener('click', () => {
+    if (navigator.share){
+      navigator.share({ text: shareText() }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(shareText());
+      shareBtn.textContent = 'Copied to share';
+      setTimeout(() => shareBtn.textContent = 'Share with a friend', 1600);
+    }
+  });
+</script>
+</body>
+</html>
